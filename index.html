@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop – Secure · Recycle · Reward</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+:root{--eco-green:#4caf50;--eco-lime:#76c442;--eco-teal:#1a7a6e;--eco-dark-teal:#0d5c52;--eco-navy:#0a2422;--eco-black:#071a18;--eco-glass:rgba(255,255,255,0.06);--eco-border:rgba(76,175,80,0.22);--eco-text:#e8f5e9;--eco-muted:#90a4a2;--sidebar-w:240px;--radius:16px;--glow-lime:0 0 18px rgba(118,196,66,0.45),0 0 40px rgba(118,196,66,0.18);--glow-teal:0 0 18px rgba(26,122,110,0.45),0 0 40px rgba(26,122,110,0.18);--glow-sm:0 0 10px rgba(118,196,66,0.35)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--eco-black);color:var(--eco-text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+a{text-decoration:none;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--eco-black)}::-webkit-scrollbar-thumb{background:var(--eco-teal);border-radius:3px}
+
+/* ── GLOW HOVER EFFECTS ── */
+.input-group{transition:border-color .2s,box-shadow .25s,transform .2s}
+.input-group:hover{border-color:rgba(118,196,66,0.45);box-shadow:var(--glow-sm);transform:translateY(-1px)}
+.input-group:focus-within{border-color:var(--eco-lime);box-shadow:var(--glow-lime);transform:translateY(-1px)}
+
+.pf-input{transition:border-color .2s,box-shadow .25s,transform .2s}
+.pf-input:hover{border-color:rgba(118,196,66,0.45);box-shadow:var(--glow-sm)}
+.pf-input:focus{border-color:var(--eco-lime);box-shadow:var(--glow-lime)}
+
+.input-plain{transition:border-color .2s,box-shadow .25s}
+.input-plain:hover{border-color:rgba(118,196,66,0.4);box-shadow:var(--glow-sm)}
+.input-plain:focus{border-color:var(--eco-lime);box-shadow:var(--glow-lime);outline:none}
+
+.glass-card{transition:box-shadow .3s,transform .3s}
+.glass-card:hover{box-shadow:0 32px 80px rgba(0,0,0,.7),var(--glow-lime),inset 0 1px 0 rgba(255,255,255,.08)}
+
+.stat-card{transition:box-shadow .3s,transform .3s,border-color .3s}
+.stat-card:hover{box-shadow:var(--glow-lime);border-color:rgba(118,196,66,0.6);transform:translateY(-4px)}
+
+.db-stat-card{transition:box-shadow .3s,transform .3s}
+.db-stat-card:hover{box-shadow:var(--glow-lime);transform:translateY(-4px)}
+.db-stat-card.teal:hover{box-shadow:var(--glow-teal)}
+
+.form-block{transition:box-shadow .3s,border-color .3s}
+.form-block:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.db-panel{transition:box-shadow .3s,border-color .3s}
+.db-panel:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.history-item{transition:box-shadow .25s,border-color .25s,transform .25s,background .25s}
+.history-item:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.5);transform:translateX(4px);background:rgba(118,196,66,0.06)}
+
+.voucher-item{transition:box-shadow .25s,border-color .25s,transform .25s}
+.voucher-item:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.5);transform:translateX(4px)}
+
+.chip{transition:all .2s,box-shadow .25s}
+.chip:hover{border-color:var(--eco-lime);color:var(--eco-lime);box-shadow:var(--glow-sm)}
+.chip.active{background:rgba(118,196,66,.15);border-color:var(--eco-lime);color:var(--eco-lime);box-shadow:var(--glow-sm)}
+
+.ride-card{transition:all .25s,box-shadow .25s}
+.ride-card:hover{border-color:var(--eco-teal);background:rgba(26,122,110,.12);box-shadow:var(--glow-teal);transform:translateY(-3px)}
+.ride-card.selected{border-color:var(--eco-lime);background:rgba(118,196,66,.12);box-shadow:var(--glow-lime);transform:translateY(-3px)}
+
+.nav-item{transition:all .25s ease,box-shadow .25s}
+.nav-item:hover{background:rgba(118,196,66,.08);color:var(--eco-text);box-shadow:inset 0 0 20px rgba(118,196,66,0.06)}
+.nav-item.active{background:rgba(118,196,66,.13);color:var(--eco-lime);font-weight:700;box-shadow:inset 0 0 20px rgba(118,196,66,0.1)}
+
+.btn-primary{transition:transform .2s,box-shadow .2s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(118,196,66,.5),var(--glow-lime)}
+
+.btn-book{transition:transform .2s,box-shadow .2s}
+.btn-book:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(118,196,66,.55),var(--glow-lime)}
+
+.btn-confirm{transition:transform .2s,box-shadow .2s}
+.btn-confirm:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(118,196,66,.5),var(--glow-lime)}
+
+.btn-ghost{transition:all .2s,box-shadow .2s}
+.btn-ghost:hover{border-color:var(--eco-lime);color:var(--eco-lime);box-shadow:var(--glow-sm)}
+
+.btn-ghost-sm{transition:all .2s,box-shadow .2s}
+.btn-ghost-sm:hover{border-color:var(--eco-lime);color:var(--eco-lime);box-shadow:var(--glow-sm)}
+
+.toggle-btn{transition:all .2s,box-shadow .2s}
+.toggle-btn:hover{border-color:rgba(118,196,66,0.5);color:rgba(118,196,66,0.8);box-shadow:var(--glow-sm)}
+.toggle-btn.active{box-shadow:var(--glow-sm)}
+
+.profile-card{transition:box-shadow .3s,border-color .3s}
+.profile-card:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.profile-badge{transition:all .25s,box-shadow .25s}
+.profile-badge:hover{border-color:rgba(118,196,66,0.5);box-shadow:var(--glow-sm);transform:translateY(-2px)}
+
+.photo-upload-btn{transition:all .2s,box-shadow .2s}
+.photo-upload-btn:hover{background:rgba(118,196,66,.2);box-shadow:var(--glow-sm)}
+
+.social-btn{transition:all .2s,box-shadow .2s}
+.social-btn:hover{background:rgba(118,196,66,.15);border-color:var(--eco-lime);color:var(--eco-lime);box-shadow:var(--glow-sm)}
+
+.contact-info-panel,.contact-form-panel{transition:box-shadow .3s,border-color .3s}
+.contact-info-panel:hover,.contact-form-panel:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.review-form-panel,.reviews-display-panel{transition:box-shadow .3s,border-color .3s}
+.review-form-panel:hover,.reviews-display-panel:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.review-bubble{transition:all .25s,box-shadow .25s}
+.review-bubble:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.45);transform:translateY(-2px)}
+
+.qtag{transition:all .2s,box-shadow .2s}
+.qtag:hover{border-color:rgba(118,196,66,0.5);color:rgba(118,196,66,0.8);box-shadow:var(--glow-sm)}
+.qtag.active{background:rgba(118,196,66,.15);border-color:var(--eco-lime);color:var(--eco-lime);box-shadow:var(--glow-sm)}
+
+.tl-step.done .tl-dot{box-shadow:0 0 12px rgba(118,196,66,0.5)}
+.tl-step.active .tl-dot{box-shadow:0 0 0 4px rgba(118,196,66,.15),var(--glow-sm)}
+
+.tracking-status-card{transition:box-shadow .3s,border-color .3s}
+.tracking-status-card:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.data-destruction-panel{transition:box-shadow .3s,border-color .3s}
+.data-destruction-panel:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.review-select{transition:border-color .2s,box-shadow .25s}
+.review-select:hover{border-color:rgba(118,196,66,0.45);box-shadow:var(--glow-sm)}
+.review-select:focus{border-color:var(--eco-lime);box-shadow:var(--glow-lime);outline:none}
+
+.contact-textarea{transition:border-color .2s,box-shadow .25s}
+.contact-textarea:hover{border-color:rgba(118,196,66,0.45);box-shadow:var(--glow-sm)}
+.contact-textarea:focus{border-color:var(--eco-lime);box-shadow:var(--glow-lime)}
+
+.rider-info-card{transition:box-shadow .3s,border-color .3s}
+.rider-info-card:hover{box-shadow:var(--glow-sm);border-color:rgba(118,196,66,0.4)}
+
+.credits-badge{transition:box-shadow .3s}
+.credits-badge:hover{box-shadow:var(--glow-sm)}
+
+.user-avatar{transition:box-shadow .3s,transform .2s}
+.user-avatar:hover{box-shadow:var(--glow-lime);transform:scale(1.08)}
+
+.hero-badge{transition:box-shadow .3s}
+.hero-badge:hover{box-shadow:var(--glow-sm)}
+
+/* ── AUTH ── */
+#auth-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;background:radial-gradient(ellipse at 30% 40%,#0d5c52 0%,#071a18 60%),radial-gradient(ellipse at 80% 70%,#1a4a20 0%,transparent 50%)}
+#bg-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glass-card{position:relative;z-index:10;background:rgba(10,36,34,.70);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--eco-border);border-radius:24px;padding:40px 44px;width:440px;max-width:95vw;box-shadow:0 32px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);animation:cardIn .6s cubic-bezier(.34,1.56,.64,1) both;max-height:90vh;overflow-y:auto}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.glass-card.fade-out{animation:fadeOut .35s ease forwards}
+.glass-card.fade-in{animation:fadeInCard .35s ease forwards}
+@keyframes fadeOut{to{opacity:0;transform:scale(.97)}}
+@keyframes fadeInCard{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.logo-area{text-align:center;margin-bottom:20px}
+.logo-text-fallback{display:flex;flex-direction:column;align-items:center;gap:4px}
+.logo-icon-wrapper{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;line-height:1}
+.logo-icon-wrapper.small{font-size:1.4rem}
+.eco{color:var(--eco-lime)}.loop{color:var(--eco-teal)}
+.logo-tagline{font-size:.62rem;letter-spacing:.25em;color:var(--eco-muted);font-weight:500}
+.card-heading{font-size:1.6rem;font-weight:800;margin-bottom:4px}
+.card-heading .accent{color:var(--eco-lime)}
+.card-sub{color:var(--eco-muted);font-size:.88rem;margin-bottom:24px}
+.input-group{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(76,175,80,.18);border-radius:10px;padding:0 14px;margin-bottom:12px}
+.input-group i{color:var(--eco-muted);font-size:.9rem;flex-shrink:0}
+.input-group input{flex:1;background:none;border:none;outline:none;color:var(--eco-text);font-family:'DM Sans',sans-serif;font-size:.92rem;padding:13px 0}
+.input-group input::placeholder{color:rgba(144,164,162,.7)}
+.toggle-pass{cursor:pointer;color:var(--eco-muted)!important;transition:color .2s}
+.toggle-pass:hover{color:var(--eco-lime)!important}
+.input-group.light{background:rgba(255,255,255,.04)}
+.input-plain{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(76,175,80,.18);border-radius:10px;padding:11px 14px;color:var(--eco-text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;margin-top:10px}
+.pass-hint{font-size:.73rem;color:var(--eco-muted);margin:-6px 0 14px 4px}
+.form-error{color:#ff6b6b;font-size:.82rem;min-height:18px;margin-bottom:10px}
+.form-success{background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.4);border-radius:10px;padding:12px 16px;font-size:.88rem;color:var(--eco-lime);margin-top:14px;display:flex;align-items:center;gap:8px}
+.btn-primary{width:100%;padding:13px 20px;background:linear-gradient(135deg,var(--eco-lime),var(--eco-teal));border:none;border-radius:10px;color:#fff;font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 20px rgba(118,196,66,.35)}
+.btn-ghost{padding:11px 22px;background:transparent;border:1px solid var(--eco-border);border-radius:10px;color:var(--eco-muted);font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px}
+.btn-ghost-sm{padding:8px 16px;background:rgba(255,255,255,.05);border:1px solid var(--eco-border);border-radius:8px;color:var(--eco-muted);font-family:'DM Sans',sans-serif;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px}
+.switch-auth{text-align:center;margin-top:18px;font-size:.85rem;color:var(--eco-muted)}
+.switch-auth a{color:var(--eco-lime);font-weight:600}
+
+/* ── APP LAYOUT ── */
+#app{display:flex;min-height:100vh}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:rgba(7,26,24,.95);backdrop-filter:blur(20px);border-right:1px solid var(--eco-border);display:flex;flex-direction:column;z-index:50;transition:transform .3s ease}
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid var(--eco-border);display:flex;align-items:center;gap:10px}
+.sidebar-logo-img{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid rgba(118,196,66,0.3);box-shadow:var(--glow-sm);flex-shrink:0;transition:box-shadow .3s,transform .2s}
+.sidebar-logo-img:hover{box-shadow:var(--glow-lime);transform:scale(1.05)}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--eco-muted);font-size:.88rem;font-weight:500;position:relative;overflow:hidden}
+.nav-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--eco-lime);transform:scaleY(0);transition:transform .25s;border-radius:0 3px 3px 0}
+.nav-item.active::before{transform:scaleY(1)}
+.nav-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);font-size:.95rem;flex-shrink:0;transition:background .25s,box-shadow .25s}
+.nav-item.active .nav-icon{background:rgba(118,196,66,.2);box-shadow:var(--glow-sm)}
+.nav-item:hover .nav-icon{box-shadow:0 0 8px rgba(118,196,66,0.2)}
+.sidebar-bottom{padding:12px;border-top:1px solid var(--eco-border)}
+.logout-btn{color:#ff6b6b!important}
+.logout-btn:hover{background:rgba(255,107,107,.1)!important;box-shadow:0 0 14px rgba(255,107,107,0.2)!important}
+#main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:rgba(7,26,24,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--eco-border)}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.hamburger{display:none;background:none;border:none;color:var(--eco-text);font-size:1.2rem;cursor:pointer}
+.page-title{font-size:1.2rem;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.credits-badge{display:flex;align-items:center;gap:6px;background:rgba(118,196,66,.12);border:1px solid rgba(118,196,66,.3);border-radius:20px;padding:6px 14px;font-size:.85rem;font-weight:600;color:var(--eco-lime)}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--eco-lime),var(--eco-teal));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer}
+.page{display:none;padding:32px;flex:1;animation:pageIn .4s ease both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HOME ── */
+.hero-section{display:flex;gap:48px;align-items:center;margin-bottom:48px;flex-wrap:wrap}
+.hero-text{flex:1;min-width:280px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(118,196,66,.12);border:1px solid rgba(118,196,66,.3);border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:600;color:var(--eco-lime);margin-bottom:16px}
+.hero-heading{font-size:3rem;font-weight:800;line-height:1.1;margin-bottom:16px}
+.gradient-text{background:linear-gradient(135deg,var(--eco-lime),#29d4b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--eco-muted);font-size:1rem;max-width:460px;margin-bottom:28px;line-height:1.7}
+.btn-book{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:linear-gradient(135deg,var(--eco-lime),var(--eco-teal));border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(118,196,66,.45)}
+.hero-stats{display:flex;gap:20px;flex-wrap:wrap}
+.stat-card{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:14px;padding:20px 24px;text-align:center;backdrop-filter:blur(10px);min-width:120px;cursor:default}
+.stat-num{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--eco-lime)}
+.stat-label{font-size:.75rem;color:var(--eco-muted);margin-top:4px}
+.section-divider{text-align:center;position:relative;margin:0 0 32px}
+.section-divider::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--eco-border)}
+.section-divider span{position:relative;background:var(--eco-black);padding:0 20px;font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:var(--eco-lime)}
+.booking-section{margin-top:10px}
+.booking-form-grid{display:flex;gap:28px}
+.form-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.form-block{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:var(--radius);padding:22px;backdrop-filter:blur(10px)}
+.form-block-title{font-size:.95rem;font-weight:700;color:var(--eco-lime);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.mini-map{height:200px;border-radius:12px;margin-top:12px;overflow:hidden;border:1px solid var(--eco-border)}
+.map-hint{font-size:.75rem;color:var(--eco-muted);margin-top:6px}
+.ewaste-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{padding:7px 14px;background:rgba(255,255,255,.05);border:1px solid var(--eco-border);border-radius:20px;font-size:.8rem;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--eco-muted)}
+.ride-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ride-card{background:rgba(255,255,255,.04);border:2px solid var(--eco-border);border-radius:14px;padding:16px;cursor:pointer;text-align:center}
+.ride-icon{font-size:1.8rem;color:var(--eco-lime);margin-bottom:6px}
+.ride-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem}
+.ride-price{color:var(--eco-lime);font-weight:600;font-size:.88rem}
+.ride-eta{font-size:.75rem;color:var(--eco-muted)}
+.price-display{margin-top:12px;text-align:center;font-size:.9rem;color:var(--eco-muted)}
+.price-display strong{color:var(--eco-lime);font-size:1.1rem}
+.confirm-section{text-align:center;margin-top:28px}
+.btn-confirm{display:inline-flex;align-items:center;gap:10px;padding:14px 40px;background:linear-gradient(135deg,var(--eco-lime),var(--eco-teal));border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(118,196,66,.4)}
+.ride-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px;gap:16px}
+.loader-ring{width:64px;height:64px;border:4px solid rgba(118,196,66,.15);border-top-color:var(--eco-lime);border-radius:50%;animation:spin .8s linear infinite;box-shadow:var(--glow-sm)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.loader-sub{font-size:.85rem;color:var(--eco-muted)}
+.rider-details{margin-top:24px}
+.rider-card-wrapper{display:flex;gap:24px;flex-wrap:wrap}
+.rider-info-card{flex:1;min-width:280px;background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:var(--radius);padding:24px;display:flex;gap:20px;align-items:flex-start}
+.rider-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--eco-lime),var(--eco-teal));display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;box-shadow:var(--glow-sm)}
+.rider-data{flex:1}
+.rider-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.88rem}
+.rl{color:var(--eco-muted)}.rv{font-weight:600}
+.status-badge{background:rgba(118,196,66,.15);color:var(--eco-lime);padding:2px 10px;border-radius:12px;font-size:.78rem}
+.rider-map-container{flex:1;min-width:280px;height:260px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--eco-border)}
+.rider-actions{display:flex;gap:14px;margin-top:24px;justify-content:center}
+
+/* ── DASHBOARD ── */
+.dashboard-grid{display:flex;flex-direction:column;gap:24px}
+.db-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.db-stat-card{border-radius:var(--radius);padding:22px 20px;position:relative;overflow:hidden;cursor:default}
+.db-stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.06)}
+.db-stat-card.green{background:linear-gradient(135deg,#1a5c20,#2e7d32);border:1px solid rgba(76,175,80,.4)}
+.db-stat-card.teal{background:linear-gradient(135deg,#0d4a42,#1a7a6e);border:1px solid rgba(26,122,110,.5)}
+.db-stat-card.dark{background:linear-gradient(135deg,#1a2a28,#263332);border:1px solid rgba(76,175,80,.2)}
+.db-stat-card.olive{background:linear-gradient(135deg,#3d4a1a,#5a6d1e);border:1px solid rgba(118,196,66,.3)}
+.db-stat-icon{font-size:1.4rem;margin-bottom:10px;opacity:.8}
+.db-stat-val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:4px}
+.db-stat-label{font-size:.8rem;opacity:.7}
+.db-two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.db-panel{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:var(--radius);padding:24px}
+.db-panel-title{font-size:.95rem;font-weight:700;color:var(--eco-lime);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.history-list{display:flex;flex-direction:column;gap:10px}
+.history-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid var(--eco-border);font-size:.85rem}
+.history-icon{color:var(--eco-lime);font-size:1rem}
+.history-main{flex:1}
+.history-items-list{color:var(--eco-muted);font-size:.78rem;margin-top:2px}
+.history-credits{color:var(--eco-lime);font-weight:700;font-size:.85rem}
+.vouchers-section{margin-top:20px}
+.vouchers-title{font-size:.85rem;font-weight:700;color:var(--eco-muted);margin-bottom:10px}
+.vouchers-list{display:flex;flex-direction:column;gap:8px}
+.voucher-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(118,196,66,.06);border:1px solid rgba(118,196,66,.2);border-radius:8px;cursor:default}
+.vcode{font-family:'Syne',sans-serif;font-weight:700;color:var(--eco-lime);font-size:.85rem;min-width:90px}
+.vdesc{font-size:.82rem;color:var(--eco-muted)}
+.card-toggle{display:flex;gap:8px;margin-bottom:20px}
+.toggle-btn{padding:8px 18px;border:1px solid var(--eco-border);border-radius:8px;background:transparent;color:var(--eco-muted);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer}
+.toggle-btn.active{background:rgba(118,196,66,.15);border-color:var(--eco-lime);color:var(--eco-lime);font-weight:700}
+
+/* ── CUSTOM BANK CARD IMAGE ── */
+.bank-card-img-wrapper{position:relative;display:inline-block;border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 24px 60px rgba(0,0,0,.7),0 4px 16px rgba(118,196,66,.2);transition:transform .4s ease,box-shadow .4s ease;width:100%;max-width:380px;margin-bottom:14px}
+.bank-card-img-wrapper:hover{transform:rotateY(-8deg) rotateX(4deg) scale(1.03);box-shadow:0 32px 80px rgba(0,0,0,.8),var(--glow-lime)}
+.bank-card-img-wrapper img{width:100%;height:auto;display:block;border-radius:18px}
+.bank-card-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 100%);padding:16px 20px;pointer-events:none}
+.bank-card-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;color:#fff;letter-spacing:.05em;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.bank-card-balance{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--eco-lime);text-shadow:0 1px 4px rgba(0,0,0,.5)}
+
+.card-balance-info{display:flex;justify-content:space-between;align-items:center}
+.balance-label{font-size:.82rem;color:var(--eco-muted)}
+.balance-val{font-family:'Syne',sans-serif;font-weight:700;color:var(--eco-lime)}
+.order-card-section{text-align:center;padding:20px 0}
+.order-icon{font-size:2.5rem;color:var(--eco-lime);margin-bottom:12px}
+.order-card-section h4{font-size:1.05rem;margin-bottom:8px}
+.order-card-section p{color:var(--eco-muted);font-size:.88rem;margin-bottom:18px}
+.mt-1{margin-top:12px!important}
+
+/* ── PROFILE ── */
+.profile-wrapper{max-width:720px}
+.profile-card{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:20px;padding:36px}
+.profile-photo-area{text-align:center;margin-bottom:28px}
+.profile-photo{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--eco-lime),var(--eco-teal));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;margin:0 auto 14px;overflow:hidden;border:3px solid var(--eco-lime);box-shadow:0 0 30px rgba(118,196,66,.3);transition:box-shadow .3s,transform .3s}
+.profile-photo:hover{box-shadow:var(--glow-lime);transform:scale(1.05)}
+.profile-photo img{width:100%;height:100%;object-fit:cover}
+.photo-upload-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;background:rgba(118,196,66,.1);border:1px solid var(--eco-border);border-radius:8px;font-size:.82rem;cursor:pointer;color:var(--eco-lime)}
+.profile-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.profile-field{display:flex;flex-direction:column;gap:6px}
+.profile-field label{font-size:.78rem;color:var(--eco-muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.pf-input{background:rgba(255,255,255,.05);border:1px solid var(--eco-border);border-radius:10px;padding:11px 14px;color:var(--eco-text);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none}
+.pf-input.readonly{opacity:.6;cursor:default}
+.profile-badge-row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.profile-badge{display:flex;align-items:center;gap:7px;padding:8px 16px;background:rgba(255,255,255,.05);border:1px solid var(--eco-border);border-radius:20px;font-size:.82rem;cursor:default}
+.profile-badge i{color:var(--eco-lime)}
+.eco-badge{border-color:rgba(118,196,66,.4);background:rgba(118,196,66,.08)}
+
+/* ── TRACKING ── */
+.tracking-wrapper{display:flex;flex-direction:column;gap:24px}
+.tracking-header-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.tracking-status-card{display:flex;align-items:center;gap:16px;background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:var(--radius);padding:16px 22px}
+.track-icon{width:44px;height:44px;border-radius:50%;background:rgba(118,196,66,.15);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--eco-lime)}
+.pulse-green{animation:pulseGreen 2s ease infinite}
+@keyframes pulseGreen{0%,100%{box-shadow:0 0 0 0 rgba(118,196,66,.4)}50%{box-shadow:0 0 0 10px rgba(118,196,66,0)}}
+.track-label{font-size:.78rem;color:var(--eco-muted)}
+.track-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--eco-lime)}
+.tracking-actions-top{display:flex;gap:10px}
+.tracking-timeline{display:flex;flex-direction:column;background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:var(--radius);padding:24px}
+.tl-step{display:flex;align-items:flex-start;gap:16px;padding-bottom:20px;position:relative}
+.tl-step:not(:last-child)::after{content:'';position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--eco-border)}
+.tl-step.done::after{background:var(--eco-lime)}
+.tl-dot{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.05);border:2px solid var(--eco-border);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;color:var(--eco-muted);position:relative;z-index:1;transition:box-shadow .3s}
+.tl-step.done .tl-dot{background:var(--eco-lime);border-color:var(--eco-lime);color:#fff}
+.tl-step.active .tl-dot{background:rgba(118,196,66,.15);border-color:var(--eco-lime);color:var(--eco-lime);animation:pulseGreen 2s infinite}
+.tl-text{padding-top:6px}
+.tl-text strong{display:block;font-size:.9rem}
+.tl-text span{font-size:.8rem;color:var(--eco-muted)}
+.tl-step.done .tl-text strong{color:var(--eco-lime)}
+.tracking-map-container{height:260px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--eco-border)}
+.data-destruction-panel{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:var(--radius);padding:24px}
+.data-destruction-panel h3{font-size:1rem;margin-bottom:18px;display:flex;align-items:center;gap:8px;color:var(--eco-lime)}
+.progress-item{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.85rem}
+.progress-item span:first-child{min-width:180px;color:var(--eco-muted)}
+.prog-bar{flex:1;height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--eco-teal),var(--eco-lime));border-radius:4px;transition:width 1.5s ease}
+.progress-item span:last-child{min-width:38px;text-align:right;color:var(--eco-lime);font-weight:700}
+
+/* ── CONTACT ── */
+.contact-wrapper{display:grid;grid-template-columns:1fr 1.4fr;gap:32px;max-width:900px}
+.contact-info-panel,.contact-form-panel{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:20px;padding:32px}
+.contact-brand{font-size:2rem;font-weight:800;margin-bottom:6px}
+.contact-tagline{color:var(--eco-muted);font-size:.9rem;margin-bottom:24px}
+.contact-detail{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;font-size:.88rem;transition:color .2s}
+.contact-detail:hover{color:var(--eco-lime)}
+.contact-detail i{color:var(--eco-lime);font-size:.95rem;margin-top:2px;width:18px}
+.contact-hours{background:rgba(255,255,255,.04);border-radius:12px;padding:16px;margin-top:18px;font-size:.85rem;line-height:1.9;transition:box-shadow .3s}
+.contact-hours:hover{box-shadow:var(--glow-sm)}
+.ch-title{color:var(--eco-lime);font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.social-row{display:flex;gap:10px;margin-top:20px}
+.social-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--eco-border);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;color:var(--eco-muted)}
+.contact-form-panel h3{font-size:1.1rem;margin-bottom:20px}
+.contact-textarea{width:100%;min-height:120px;background:rgba(255,255,255,.04);border:1px solid var(--eco-border);border-radius:10px;padding:12px 14px;color:var(--eco-text);font-family:'DM Sans',sans-serif;font-size:.9rem;resize:vertical;outline:none;margin-bottom:12px}
+
+/* ── REVIEW ── */
+.review-wrapper{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.review-form-panel,.reviews-display-panel{background:var(--eco-glass);border:1px solid var(--eco-border);border-radius:20px;padding:28px}
+.section-heading{font-size:1.3rem;margin-bottom:6px}
+.section-sub{color:var(--eco-muted);font-size:.85rem;margin-bottom:22px}
+.review-section-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--eco-muted);margin:16px 0 8px}
+.review-select{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--eco-border);border-radius:10px;padding:10px 14px;color:var(--eco-text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none}
+.review-select option{background:var(--eco-navy)}
+.star-rating{display:flex;gap:6px;font-size:1.3rem;color:rgba(255,255,255,.15);cursor:pointer}
+.star-rating i{transition:color .15s,transform .15s}
+.star-rating i:hover,.star-rating i.active{color:#ffc107;transform:scale(1.15)}
+.quick-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtag{padding:5px 12px;background:rgba(255,255,255,.04);border:1px solid var(--eco-border);border-radius:16px;font-size:.78rem;cursor:pointer;color:var(--eco-muted)}
+.reviews-display-panel h3{font-size:1rem;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.reviews-container{display:flex;flex-direction:column;gap:14px}
+.review-bubble{background:rgba(255,255,255,.04);border:1px solid var(--eco-border);border-radius:12px;padding:14px 16px}
+.rv-header{display:flex;justify-content:space-between;margin-bottom:6px}
+.rv-rider{font-weight:700;font-size:.9rem}
+.rv-stars{color:#ffc107;font-size:.8rem}
+.rv-text{font-size:.84rem;color:var(--eco-muted);line-height:1.6}
+.rv-meta{font-size:.74rem;color:rgba(144,164,162,.5);margin-top:6px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:30px;right:30px;background:var(--eco-teal);color:#fff;padding:14px 22px;border-radius:12px;font-size:.9rem;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.4),var(--glow-teal);z-index:9999;opacity:0;transform:translateY(10px);transition:all .3s ease;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%)}#sidebar.open{transform:translateX(0)}
+  #main-content{margin-left:0}.hamburger{display:block}
+  .booking-form-grid{flex-direction:column}.db-stat-row{grid-template-columns:repeat(2,1fr)}
+  .db-two-col{grid-template-columns:1fr}.contact-wrapper{grid-template-columns:1fr}
+  .review-wrapper{grid-template-columns:1fr}.hero-heading{font-size:2rem}
+}
+@media(max-width:600px){
+  .page{padding:16px}.topbar{padding:12px 16px}
+  .db-stat-row{grid-template-columns:1fr 1fr}.ride-options{grid-template-columns:1fr 1fr}
+  .bank-card-img-wrapper{max-width:100%}.profile-info-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div id="auth-screen">
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- SIGNUP CARD -->
+  <div class="glass-card" id="signup-card">
+    <div class="logo-area">
+      <div class="logo-text-fallback" style="display:flex">
+        <div class="logo-icon-wrapper"><span class="eco">Eco</span><span class="loop">Loop</span></div>
+        <div class="logo-tagline">SECURE · RECYCLE · REWARD</div>
+      </div>
+    </div>
+    <h2 class="card-heading">Hello there! <span class="accent">New here?</span></h2>
+    <p class="card-sub">Create your account and start earning Green Credits.</p>
+    <form onsubmit="return false;">
+      <div class="input-group"><i class="fa-solid fa-user"></i><input type="text" id="su-username" placeholder="Username" required/></div>
+      <div class="input-group"><i class="fa-solid fa-id-card"></i><input type="text" id="su-name" placeholder="Full Name" required/></div>
+      <div class="input-group"><i class="fa-solid fa-envelope"></i><input type="email" id="su-email" placeholder="Gmail Address" required/></div>
+      <div class="input-group"><i class="fa-solid fa-phone"></i><input type="tel" id="su-phone" placeholder="Phone Number" required/></div>
+      <div class="input-group"><i class="fa-solid fa-lock"></i><input type="password" id="su-pass" placeholder="Password" required/><i class="fa-solid fa-eye toggle-pass" onclick="togglePass('su-pass',this)"></i></div>
+      <div class="input-group"><i class="fa-solid fa-shield-halved"></i><input type="password" id="su-confirm" placeholder="Confirm Password" required/><i class="fa-solid fa-eye toggle-pass" onclick="togglePass('su-confirm',this)"></i></div>
+      <div class="pass-hint">Min 8 chars · Uppercase · Lowercase · Number · Special char</div>
+      <div id="signup-error" class="form-error"></div>
+      <button type="button" class="btn-primary" onclick="handleSignup()"><span>Create Account</span><i class="fa-solid fa-arrow-right"></i></button>
+    </form>
+    <p class="switch-auth">Already registered? <a href="#" onclick="switchToLogin()">Login here</a></p>
+  </div>
+
+  <!-- LOGIN CARD -->
+  <div class="glass-card hidden" id="login-card">
+    <div class="logo-area">
+      <div class="logo-text-fallback" style="display:flex">
+        <div class="logo-icon-wrapper"><span class="eco">Eco</span><span class="loop">Loop</span></div>
+        <div class="logo-tagline">SECURE · RECYCLE · REWARD</div>
+      </div>
+    </div>
+    <h2 class="card-heading">Welcome <span class="accent">Back!</span></h2>
+    <p class="card-sub">Login to continue your eco journey.</p>
+    <form onsubmit="return false;">
+      <div class="input-group"><i class="fa-solid fa-user"></i><input type="text" id="li-user" placeholder="Username or Gmail" required/></div>
+      <div class="input-group"><i class="fa-solid fa-lock"></i><input type="password" id="li-pass" placeholder="Password" required/><i class="fa-solid fa-eye toggle-pass" onclick="togglePass('li-pass',this)"></i></div>
+      <div id="login-error" class="form-error"></div>
+      <button type="button" class="btn-primary" onclick="handleLogin()"><span>Login</span><i class="fa-solid fa-arrow-right"></i></button>
+    </form>
+    <p class="switch-auth">New here? <a href="#" onclick="switchToSignup()">Sign up</a></p>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <img src="https://i.ibb.co/p6LLk3Mk/logo.png" alt="EcoLoop Logo" class="sidebar-logo-img" onerror="this.style.display='none'"/>
+      <div class="logo-icon-wrapper small"><span class="eco">Eco</span><span class="loop">Loop</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" id="nav-home" onclick="showPage('home')"><div class="nav-icon"><i class="fa-solid fa-house"></i></div><span>Home</span></a>
+      <a class="nav-item" id="nav-dashboard" onclick="showPage('dashboard')"><div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div><span>Dashboard</span></a>
+      <a class="nav-item" id="nav-profile" onclick="showPage('profile')"><div class="nav-icon"><i class="fa-solid fa-circle-user"></i></div><span>Your Profile</span></a>
+      <a class="nav-item" id="nav-tracking" onclick="showPage('tracking')"><div class="nav-icon"><i class="fa-solid fa-location-dot"></i></div><span>Live Tracking</span></a>
+      <a class="nav-item" id="nav-contact" onclick="showPage('contact')"><div class="nav-icon"><i class="fa-solid fa-headset"></i></div><span>Contact EcoLoop</span></a>
+      <a class="nav-item" id="nav-review" onclick="showPage('review')"><div class="nav-icon"><i class="fa-solid fa-star"></i></div><span>Post a Review</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="nav-item logout-btn" onclick="logout()"><div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div><span>Logout</span></a>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <h1 class="page-title" id="page-title">Home</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="credits-badge"><i class="fa-solid fa-leaf"></i><span id="topbar-credits">0</span> GC</div>
+        <div class="user-avatar" id="topbar-avatar">A</div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero-section">
+        <div class="hero-text">
+          <div class="hero-badge"><i class="fa-solid fa-recycle"></i> Lahore's #1 E-Waste Platform</div>
+          <h1 class="hero-heading">Dispose Smart.<br/><span class="gradient-text">Earn Green.</span></h1>
+          <p class="hero-sub">Drop your old gadgets, earn Green Credits, and help Lahore breathe cleaner. Certified data destruction included — free.</p>
+          <button class="btn-book" onclick="showBooking()"><i class="fa-solid fa-motorcycle"></i> Book a Ride</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card"><div class="stat-num">12,400+</div><div class="stat-label">Devices Recycled</div></div>
+          <div class="stat-card"><div class="stat-num">8,200+</div><div class="stat-label">Users in Lahore</div></div>
+          <div class="stat-card"><div class="stat-num">PKR 4.2M</div><div class="stat-label">Credits Rewarded</div></div>
+        </div>
+      </div>
+
+      <div id="booking-section" class="booking-section hidden">
+        <div class="section-divider"><span>Book Your Pickup Ride</span></div>
+        <div class="booking-form-grid">
+          <div class="form-col">
+            <div class="form-block">
+              <h3 class="form-block-title"><i class="fa-solid fa-user-check"></i> Your Details</h3>
+              <div class="input-group light"><i class="fa-solid fa-user"></i><input type="text" id="b-name" placeholder="Full Name"/></div>
+              <div class="input-group light"><i class="fa-solid fa-phone"></i><input type="tel" id="b-phone" placeholder="Contact Number"/></div>
+              <div class="input-group light"><i class="fa-solid fa-envelope"></i><input type="email" id="b-email" placeholder="Gmail Address"/></div>
+            </div>
+            <div class="form-block">
+              <h3 class="form-block-title"><i class="fa-solid fa-location-dot"></i> Pickup Address</h3>
+              <div class="input-group light"><i class="fa-solid fa-map-marker-alt"></i><input type="text" id="b-addr1" placeholder="Address Line 1" oninput="updateMapMarker()"/></div>
+              <div class="input-group light"><i class="fa-solid fa-map-pin"></i><input type="text" id="b-addr2" placeholder="Address Line 2 (optional)"/></div>
+              <div id="booking-map" class="mini-map"></div>
+              <p class="map-hint"><i class="fa-solid fa-hand-pointer"></i> Click map to pin your exact location</p>
+            </div>
+          </div>
+          <div class="form-col">
+            <div class="form-block">
+              <h3 class="form-block-title"><i class="fa-solid fa-mobile-screen"></i> E-Waste Details</h3>
+              <div class="ewaste-chips">
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-mobile-alt"></i> Smartphone</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-laptop"></i> Laptop</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-tablet-screen-button"></i> Tablet</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-headphones"></i> Headphones</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-keyboard"></i> Keyboard</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-computer-mouse"></i> Mouse</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-tv"></i> Monitor</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-print"></i> Printer</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-battery-full"></i> Batteries</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-plug"></i> Chargers</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-camera"></i> Camera</div>
+                <div class="chip" onclick="toggleChip(this)"><i class="fa-solid fa-ellipsis"></i> Other</div>
+              </div>
+              <input type="text" id="b-ewaste-note" class="input-plain" placeholder="Describe items (brand, model, quantity...)"/>
+            </div>
+            <div class="form-block">
+              <h3 class="form-block-title"><i class="fa-solid fa-truck"></i> Choose Ride</h3>
+              <div class="ride-options">
+                <div class="ride-card" onclick="selectRide(this,'bike',150)"><div class="ride-icon"><i class="fa-solid fa-motorcycle"></i></div><div class="ride-name">Bike</div><div class="ride-price">PKR 150</div><div class="ride-eta">~15 min</div></div>
+                <div class="ride-card" onclick="selectRide(this,'car',350)"><div class="ride-icon"><i class="fa-solid fa-car"></i></div><div class="ride-name">Car</div><div class="ride-price">PKR 350</div><div class="ride-eta">~20 min</div></div>
+                <div class="ride-card" onclick="selectRide(this,'rickshaw',200)"><div class="ride-icon"><i class="fa-solid fa-shuttle-van"></i></div><div class="ride-name">Rickshaw</div><div class="ride-price">PKR 200</div><div class="ride-eta">~25 min</div></div>
+                <div class="ride-card" onclick="selectRide(this,'van',500)"><div class="ride-icon"><i class="fa-solid fa-truck-moving"></i></div><div class="ride-name">Courier Van</div><div class="ride-price">PKR 500</div><div class="ride-eta">~30 min</div></div>
+              </div>
+              <div id="selected-price-display" class="price-display hidden"><span>Estimated Fare:</span> <strong id="price-value"></strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="confirm-section"><button class="btn-confirm" onclick="confirmRide()"><i class="fa-solid fa-check-circle"></i> Confirm Your Ride</button></div>
+      </div>
+
+      <div id="ride-loading" class="ride-loading hidden">
+        <div class="loader-ring"></div>
+        <p class="loader-text">Finding your EcoLoop rider...</p>
+        <p class="loader-sub">Certified data destruction guaranteed 🔒</p>
+      </div>
+
+      <div id="rider-details" class="rider-details hidden">
+        <div class="section-divider"><span>Your Rider is on the Way!</span></div>
+        <div class="rider-card-wrapper">
+          <div class="rider-info-card">
+            <div class="rider-avatar"><i class="fa-solid fa-person-biking"></i></div>
+            <div class="rider-data">
+              <div class="rider-row"><span class="rl">Rider ID</span><span class="rv" id="rd-id"></span></div>
+              <div class="rider-row"><span class="rl">Name</span><span class="rv" id="rd-name"></span></div>
+              <div class="rider-row"><span class="rl">Vehicle</span><span class="rv" id="rd-vehicle"></span></div>
+              <div class="rider-row"><span class="rl">Plate</span><span class="rv" id="rd-plate"></span></div>
+              <div class="rider-row"><span class="rl">Contact</span><span class="rv" id="rd-contact"></span></div>
+              <div class="rider-row"><span class="rl">Status</span><span class="rv status-badge" id="rd-status">En Route</span></div>
+            </div>
+          </div>
+          <div id="rider-map" class="rider-map-container"></div>
+        </div>
+        <div class="rider-actions">
+          <button class="btn-primary" onclick="rideOkay()"><i class="fa-solid fa-check"></i> Okay</button>
+          <button class="btn-ghost" onclick="rideBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <div class="dashboard-grid">
+        <div class="db-stat-row">
+          <div class="db-stat-card green"><div class="db-stat-icon"><i class="fa-solid fa-truck"></i></div><div class="db-stat-val" id="db-rides">0</div><div class="db-stat-label">Total Rides</div></div>
+          <div class="db-stat-card teal"><div class="db-stat-icon"><i class="fa-solid fa-leaf"></i></div><div class="db-stat-val" id="db-credits">0</div><div class="db-stat-label">Green Credits</div></div>
+          <div class="db-stat-card dark"><div class="db-stat-icon"><i class="fa-solid fa-recycle"></i></div><div class="db-stat-val" id="db-items">0</div><div class="db-stat-label">Items Recycled</div></div>
+          <div class="db-stat-card olive"><div class="db-stat-icon"><i class="fa-solid fa-tag"></i></div><div class="db-stat-val" id="db-vouchers">3</div><div class="db-stat-label">Vouchers</div></div>
+        </div>
+        <div class="db-two-col">
+          <div class="db-panel">
+            <h3 class="db-panel-title"><i class="fa-solid fa-clock-rotate-left"></i> Pickup History</h3>
+            <div id="history-list" class="history-list"></div>
+          </div>
+          <div class="db-panel">
+            <h3 class="db-panel-title"><i class="fa-solid fa-leaf"></i> Green Credits Activity</h3>
+            <canvas id="credits-chart" height="200"></canvas>
+            <div class="vouchers-section">
+              <h4 class="vouchers-title">Available Vouchers</h4>
+              <div class="vouchers-list">
+                <div class="voucher-item"><span class="vcode">ECO100</span><span class="vdesc">PKR 100 off next ride</span></div>
+                <div class="voucher-item"><span class="vcode">GREEN50</span><span class="vdesc">50 GC Bonus</span></div>
+                <div class="voucher-item"><span class="vcode">RECYCLE25</span><span class="vdesc">25% data wipe discount</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD SECTION with image -->
+        <div class="db-panel">
+          <h3 class="db-panel-title"><i class="fa-solid fa-credit-card"></i> Your Green Credit Card</h3>
+          <div class="card-toggle">
+            <button class="toggle-btn active" id="btn-virtual" onclick="showCard('virtual')">Virtual Card</button>
+            <button class="toggle-btn" id="btn-order" onclick="showCard('order')">Order Physical Card</button>
+          </div>
+          <div id="virtual-card-view">
+            <div class="bank-card-img-wrapper" style="perspective:1000px">
+              <img src="https://i.ibb.co/d4Pf6sLR/bank-card-front-1.jpg" alt="EcoLoop Green Credit Card" onerror="this.parentElement.innerHTML='<div style=\'background:linear-gradient(135deg,#0d5c3a,#1a7a4e);border-radius:18px;padding:40px;text-align:center;color:#76c442;font-family:Syne,sans-serif;font-weight:700;font-size:1.1rem\'>🍃 EcoLoop Green Credit Card</div>'"/>
+              <div class="bank-card-overlay">
+                <div class="bank-card-name" id="cc-name-overlay">YOUR NAME</div>
+                <div class="bank-card-balance" id="card-balance-overlay">0 Green Credits</div>
+              </div>
+            </div>
+            <div class="card-balance-info" style="margin-top:6px">
+              <span class="balance-label">Available Balance</span>
+              <span class="balance-val" id="card-balance">0 Green Credits</span>
+            </div>
+          </div>
+          <div id="order-card-view" class="hidden order-card-section">
+            <div class="order-card-info">
+              <i class="fa-solid fa-box-open order-icon"></i>
+              <h4>Order Your Physical Card</h4>
+              <p>Get your EcoLoop Green Credits card delivered to your doorstep in 3–5 business days.</p>
+              <div class="input-group light"><i class="fa-solid fa-location-dot"></i><input type="text" placeholder="Delivery Address, Lahore"/></div>
+              <button type="button" class="btn-primary mt-1" onclick="orderCard()"><i class="fa-solid fa-paper-plane"></i> Request Card</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="page-profile">
+      <div class="profile-wrapper">
+        <div class="profile-card">
+          <div class="profile-photo-area">
+            <div class="profile-photo" id="profile-photo-display">
+              <span id="profile-initials">A</span>
+              <img id="profile-photo-img" src="" alt="" style="display:none"/>
+            </div>
+            <label class="photo-upload-btn" for="photo-input"><i class="fa-solid fa-camera"></i> Upload Photo</label>
+            <input type="file" id="photo-input" accept="image/*" onchange="uploadPhoto(event)" style="display:none"/>
+          </div>
+          <div class="profile-info-grid">
+            <div class="profile-field"><label>Full Name</label><input type="text" id="pf-name" class="pf-input"/></div>
+            <div class="profile-field"><label>Username</label><input type="text" id="pf-username" class="pf-input"/></div>
+            <div class="profile-field"><label>Gmail</label><input type="email" id="pf-email" class="pf-input"/></div>
+            <div class="profile-field"><label>Phone</label><input type="tel" id="pf-phone" class="pf-input"/></div>
+            <div class="profile-field"><label>City</label><input type="text" id="pf-city" value="Lahore" class="pf-input"/></div>
+            <div class="profile-field"><label>Member Since</label><input type="text" id="pf-since" readonly class="pf-input readonly"/></div>
+          </div>
+          <div class="profile-badge-row">
+            <div class="profile-badge"><i class="fa-solid fa-leaf"></i><span id="pb-credits">0 GC</span></div>
+            <div class="profile-badge"><i class="fa-solid fa-recycle"></i><span id="pb-rides">0 Rides</span></div>
+            <div class="profile-badge eco-badge"><i class="fa-solid fa-award"></i><span>Eco Warrior</span></div>
+          </div>
+          <button type="button" class="btn-primary mt-1" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE TRACKING -->
+    <section class="page" id="page-tracking">
+      <div class="tracking-wrapper">
+        <div class="tracking-header-row">
+          <div class="tracking-status-card">
+            <div class="track-icon pulse-green"><i class="fa-solid fa-location-dot"></i></div>
+            <div><div class="track-label">Current Order Status</div><div class="track-val" id="track-status-txt">Data Wipe In Progress</div></div>
+          </div>
+          <div class="tracking-actions-top">
+            <button class="btn-ghost-sm" onclick="bookCall()"><i class="fa-solid fa-phone-volume"></i> Book Call with Pro</button>
+            <button class="btn-ghost-sm" onclick="downloadReport()"><i class="fa-solid fa-file-arrow-down"></i> Download Report</button>
+          </div>
+        </div>
+        <div class="tracking-timeline">
+          <div class="tl-step done"><div class="tl-dot"><i class="fa-solid fa-check"></i></div><div class="tl-text"><strong>Pickup Booked</strong><span>Rider assigned & en route</span></div></div>
+          <div class="tl-step done"><div class="tl-dot"><i class="fa-solid fa-check"></i></div><div class="tl-text"><strong>Device Collected</strong><span>Items received at facility</span></div></div>
+          <div class="tl-step active"><div class="tl-dot"><i class="fa-solid fa-shield-halved"></i></div><div class="tl-text"><strong>Data Destruction</strong><span>DoD 5220.22-M certified wipe underway</span></div></div>
+          <div class="tl-step"><div class="tl-dot"><i class="fa-solid fa-recycle"></i></div><div class="tl-text"><strong>Recycling</strong><span>Components safely processed</span></div></div>
+          <div class="tl-step"><div class="tl-dot"><i class="fa-solid fa-leaf"></i></div><div class="tl-text"><strong>Credits Issued</strong><span>Green Credits added to your wallet</span></div></div>
+        </div>
+        <div id="tracking-map" class="tracking-map-container"></div>
+        <div class="data-destruction-panel">
+          <h3><i class="fa-solid fa-shield-halved"></i> Data Destruction Progress</h3>
+          <div class="progress-item"><span>DoD 5220.22-M Overwrite</span><div class="prog-bar"><div class="prog-fill" style="width:78%"></div></div><span>78%</span></div>
+          <div class="progress-item"><span>Verification Scan</span><div class="prog-bar"><div class="prog-fill" style="width:45%"></div></div><span>45%</span></div>
+          <div class="progress-item"><span>Certificate Generation</span><div class="prog-bar"><div class="prog-fill" style="width:10%"></div></div><span>10%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="page" id="page-contact">
+      <div class="contact-wrapper">
+        <div class="contact-info-panel">
+          <h2 class="contact-brand"><span class="eco">Eco</span><span class="loop">Loop</span></h2>
+          <p class="contact-tagline">We're here to help you dispose smarter.</p>
+          <div class="contact-detail"><i class="fa-solid fa-location-dot"></i><span>Plot 47, Gulberg III, Lahore, Punjab 54000</span></div>
+          <div class="contact-detail"><i class="fa-solid fa-phone"></i><span>+92 42 111 ECO LOOP</span></div>
+          <div class="contact-detail"><i class="fa-solid fa-envelope"></i><span>support@ecoloop.pk</span></div>
+          <div class="contact-detail"><i class="fa-brands fa-whatsapp"></i><span>+92 300 ECOLOOP</span></div>
+          <div class="contact-hours">
+            <div class="ch-title"><i class="fa-regular fa-clock"></i> Office Hours</div>
+            <div>Mon–Fri: 9:00 AM – 7:00 PM</div>
+            <div>Saturday: 10:00 AM – 4:00 PM</div>
+            <div>Sunday: Closed</div>
+          </div>
+          <div class="social-row">
+            <a class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+            <a class="social-btn"><i class="fa-brands fa-facebook"></i></a>
+            <a class="social-btn"><i class="fa-brands fa-linkedin"></i></a>
+            <a class="social-btn"><i class="fa-brands fa-twitter"></i></a>
+          </div>
+        </div>
+        <div class="contact-form-panel">
+          <h3>Send Us a Message</h3>
+          <div class="input-group light"><i class="fa-solid fa-user"></i><input type="text" placeholder="Your Name" id="ct-name"/></div>
+          <div class="input-group light"><i class="fa-solid fa-envelope"></i><input type="email" placeholder="Your Email" id="ct-email"/></div>
+          <div class="input-group light"><i class="fa-solid fa-tag"></i><input type="text" placeholder="Subject" id="ct-subject"/></div>
+          <textarea class="contact-textarea" id="ct-msg" placeholder="Your message..."></textarea>
+          <button type="button" class="btn-primary" onclick="sendContact()"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+          <div id="contact-success" class="form-success hidden"><i class="fa-solid fa-circle-check"></i> Message sent! We'll get back to you within 24 hours.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEW -->
+    <section class="page" id="page-review">
+      <div class="review-wrapper">
+        <div class="review-form-panel">
+          <h2 class="section-heading"><i class="fa-solid fa-star"></i> Post a Review</h2>
+          <p class="section-sub">Rate your pickup experience and help us improve.</p>
+          <div class="review-section-title">Select Rider</div>
+          <select class="review-select" id="rv-rider">
+            <option value="">-- Choose a past rider --</option>
+            <option value="Ali Hassan">Ali Hassan – ECO-0042</option>
+            <option value="Bilal Ahmed">Bilal Ahmed – ECO-0017</option>
+            <option value="Hamza Malik">Hamza Malik – ECO-0065</option>
+          </select>
+          <div class="review-section-title">Rider Rating</div>
+          <div class="star-rating" id="rider-stars">
+            <i class="fa-solid fa-star" onclick="setRating('rider-stars',1)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('rider-stars',2)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('rider-stars',3)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('rider-stars',4)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('rider-stars',5)"></i>
+          </div>
+          <div class="review-section-title">Service Rating</div>
+          <div class="star-rating" id="service-stars">
+            <i class="fa-solid fa-star" onclick="setRating('service-stars',1)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('service-stars',2)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('service-stars',3)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('service-stars',4)"></i>
+            <i class="fa-solid fa-star" onclick="setRating('service-stars',5)"></i>
+          </div>
+          <div class="review-section-title">Your Review</div>
+          <div class="quick-tags">
+            <div class="qtag" onclick="toggleTag(this)">Punctual</div>
+            <div class="qtag" onclick="toggleTag(this)">Professional</div>
+            <div class="qtag" onclick="toggleTag(this)">Friendly</div>
+            <div class="qtag" onclick="toggleTag(this)">Careful Handling</div>
+            <div class="qtag" onclick="toggleTag(this)">Quick Service</div>
+            <div class="qtag" onclick="toggleTag(this)">Poor Communication</div>
+            <div class="qtag" onclick="toggleTag(this)">Late Arrival</div>
+          </div>
+          <textarea class="contact-textarea" id="rv-text" placeholder="Tell us more about your experience..."></textarea>
+          <div class="review-section-title">Device Disposal Items</div>
+          <select class="review-select" id="rv-items" multiple style="height:100px">
+            <option>Smartphone</option><option>Laptop</option><option>Tablet</option><option>Headphones</option><option>Other</option>
+          </select>
+          <button type="button" class="btn-primary mt-1" onclick="submitReview()"><i class="fa-solid fa-paper-plane"></i> Submit Review</button>
+          <div id="review-success" class="form-success hidden"><i class="fa-solid fa-circle-check"></i> Review submitted! You earned 10 bonus Green Credits.</div>
+        </div>
+        <div class="reviews-display-panel">
+          <h3><i class="fa-solid fa-comments"></i> Recent Reviews</h3>
+          <div id="reviews-container" class="reviews-container"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const APP={users:JSON.parse(localStorage.getItem('el_users')||'[]'),currentUser:JSON.parse(localStorage.getItem('el_current')||'null'),selectedRide:null,selectedPrice:0,bookingMap:null,riderMap:null,trackingMap:null,bookingMarker:null,riderMarker:null,riderMoveInterval:null};
+const SAMPLE_RIDERS=[{id:'ECO-0042',name:'Ali Hassan',vehicle:'Bike',plate:'LEA-4291',contact:'+92 311 0042000'},{id:'ECO-0017',name:'Bilal Ahmed',vehicle:'Car',plate:'LEB-1172',contact:'+92 321 0017000'},{id:'ECO-0065',name:'Hamza Malik',vehicle:'Rickshaw',plate:'LEC-6503',contact:'+92 333 0065000'},{id:'ECO-0089',name:'Usman Qureshi',vehicle:'Courier Van',plate:'LED-8934',contact:'+92 300 0089000'}];
+const SAMPLE_REVIEWS=[{rider:'Ali Hassan',riderStars:5,text:'Amazing experience! Super quick and very professional.',tags:['Punctual','Friendly'],date:'May 7, 2026'},{rider:'Bilal Ahmed',riderStars:4,text:'Great service, arrived on time and handled devices with care.',tags:['Careful Handling'],date:'May 3, 2026'}];
+const LAHORE={lat:31.5204,lng:74.3587};
+
+// ── CANVAS ──
+(function(){
+  const canvas=document.getElementById('bg-canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');let W,H,nodes,mouse={x:0,y:0};
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;nodes=Array.from({length:80},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*2.5+1}));}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    nodes.forEach((n,i)=>{
+      const dxm=mouse.x-n.x,dym=mouse.y-n.y,dm=Math.sqrt(dxm*dxm+dym*dym);
+      if(dm<160){n.vx+=dxm*.00015;n.vy+=dym*.00015;}
+      nodes.forEach((m,j)=>{if(j<=i)return;const dx=n.x-m.x,dy=n.y-m.y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){ctx.strokeStyle=`rgba(76,175,80,${(1-d/130)*.35})`;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();}});
+      const dtm=Math.sqrt((n.x-mouse.x)**2+(n.y-mouse.y)**2);if(dtm<180){ctx.strokeStyle=`rgba(118,196,66,${(1-dtm/180)*.6})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();}
+      ctx.fillStyle='rgba(118,196,66,.45)';ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();
+      n.x+=n.vx;n.y+=n.vy;n.vx*=.99;n.vy*=.99;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+  window.addEventListener('resize',resize);resize();draw();
+})();
+
+// ── AUTH ──
+function validatePassword(p){
+  if(p.length<8)return'Password must be at least 8 characters.';
+  if(!/[A-Z]/.test(p))return'Must contain an uppercase letter.';
+  if(!/[a-z]/.test(p))return'Must contain a lowercase letter.';
+  if(!/[0-9]/.test(p))return'Must contain a number.';
+  if(!/[^A-Za-z0-9]/.test(p))return'Must contain a special character.';
+  return null;
+}
+function handleSignup(){
+  const u=document.getElementById('su-username').value.trim(),n=document.getElementById('su-name').value.trim(),e=document.getElementById('su-email').value.trim(),ph=document.getElementById('su-phone').value.trim(),p=document.getElementById('su-pass').value,c=document.getElementById('su-confirm').value,err=document.getElementById('signup-error');
+  if(!u||!n||!e||!ph||!p||!c){err.textContent='Please fill in all fields.';return;}
+  const pe=validatePassword(p);if(pe){err.textContent=pe;return;}
+  if(p!==c){err.textContent='Passwords do not match.';return;}
+  if(APP.users.find(x=>x.username===u||x.email===e)){err.textContent='Username or email already exists.';return;}
+  const user={username:u,name:n,email:e,phone:ph,password:p,credits:120,rides:0,items:0,since:new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}),history:[],photo:null};
+  APP.users.push(user);localStorage.setItem('el_users',JSON.stringify(APP.users));APP.currentUser=user;localStorage.setItem('el_current',JSON.stringify(user));err.textContent='';launchApp();
+}
+function handleLogin(){
+  const id=document.getElementById('li-user').value.trim(),p=document.getElementById('li-pass').value,err=document.getElementById('login-error');
+  let user=APP.users.find(u=>(u.username===id||u.email===id)&&u.password===p);
+  if(!user){user={username:id||'demo_user',name:'Demo User',email:id.includes('@')?id:'demo@ecoloop.pk',phone:'+92 300 1234567',password:p,credits:340,rides:4,items:11,since:'January 2026',history:[{date:'May 5, 2026',items:['Smartphone','Laptop'],credits:80,rider:'Ali Hassan',vehicle:'Bike'},{date:'April 22, 2026',items:['Tablet','Headphones'],credits:60,rider:'Bilal Ahmed',vehicle:'Car'},{date:'April 10, 2026',items:['Keyboard','Mouse'],credits:40,rider:'Hamza Malik',vehicle:'Rickshaw'},{date:'March 28, 2026',items:['Printer'],credits:90,rider:'Usman Qureshi',vehicle:'Courier Van'}],photo:null};APP.users.push(user);localStorage.setItem('el_users',JSON.stringify(APP.users));}
+  err.textContent='';APP.currentUser=user;localStorage.setItem('el_current',JSON.stringify(user));launchApp();
+}
+function switchToLogin(){const su=document.getElementById('signup-card'),li=document.getElementById('login-card');su.classList.add('fade-out');setTimeout(()=>{su.classList.add('hidden');su.classList.remove('fade-out');li.classList.remove('hidden');li.classList.add('fade-in');setTimeout(()=>li.classList.remove('fade-in'),350);},320);}
+function switchToSignup(){const su=document.getElementById('signup-card'),li=document.getElementById('login-card');li.classList.add('fade-out');setTimeout(()=>{li.classList.add('hidden');li.classList.remove('fade-out');su.classList.remove('hidden');su.classList.add('fade-in');setTimeout(()=>su.classList.remove('fade-in'),350);},320);}
+function togglePass(id,icon){const inp=document.getElementById(id);inp.type=inp.type==='password'?'text':'password';icon.classList.toggle('fa-eye');icon.classList.toggle('fa-eye-slash');}
+
+// ── LAUNCH ──
+function launchApp(){
+  const auth=document.getElementById('auth-screen');auth.style.opacity='0';auth.style.transform='scale(1.03)';auth.style.transition='all .5s ease';
+  setTimeout(()=>{auth.classList.add('hidden');document.getElementById('app').classList.remove('hidden');populateUser();showPage('home');initDashboard();seedReviews();},450);
+}
+function populateUser(){
+  const u=APP.currentUser;if(!u)return;
+  document.getElementById('topbar-avatar').textContent=u.name.charAt(0).toUpperCase();
+  document.getElementById('topbar-credits').textContent=u.credits;
+  document.getElementById('pf-name').value=u.name;document.getElementById('pf-username').value=u.username;
+  document.getElementById('pf-email').value=u.email;document.getElementById('pf-phone').value=u.phone;
+  document.getElementById('pf-since').value=u.since;
+  document.getElementById('profile-initials').textContent=u.name.charAt(0).toUpperCase();
+  document.getElementById('pb-credits').textContent=u.credits+' GC';document.getElementById('pb-rides').textContent=u.rides+' Rides';
+  document.getElementById('cc-name-overlay').textContent=u.name.toUpperCase();
+  document.getElementById('card-balance').textContent=u.credits+' Green Credits';
+  document.getElementById('card-balance-overlay').textContent=u.credits+' Green Credits';
+  document.getElementById('b-name').value=u.name;document.getElementById('b-phone').value=u.phone;document.getElementById('b-email').value=u.email;
+}
+
+// ── NAVIGATION ──
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const nav=document.getElementById('nav-'+page);if(nav)nav.classList.add('active');
+  const titles={home:'Home',dashboard:'Dashboard',profile:'Your Profile',tracking:'Live Tracking',contact:'Contact EcoLoop',review:'Post a Review'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  if(page==='tracking'&&!APP.trackingMap)initTrackingMap();
+  if(page==='dashboard')drawCreditsChart();
+  document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+// ── BOOKING ──
+function showBooking(){const sec=document.getElementById('booking-section');sec.classList.remove('hidden');setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),100);if(!APP.bookingMap)initBookingMap();}
+function initBookingMap(){
+  const map=L.map('booking-map').setView([LAHORE.lat,LAHORE.lng],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  const gi=L.divIcon({html:'<div style="background:#76c442;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',className:'',iconAnchor:[7,7]});
+  APP.bookingMarker=L.marker([LAHORE.lat,LAHORE.lng],{icon:gi,draggable:true}).addTo(map);
+  map.on('click',e=>{APP.bookingMarker.setLatLng(e.latlng);document.getElementById('b-addr1').value=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;showPriceUpdate();});
+  APP.bookingMap=map;
+}
+function updateMapMarker(){showPriceUpdate();}
+function showPriceUpdate(){if(APP.selectedRide)document.getElementById('selected-price-display').classList.remove('hidden');}
+function toggleChip(el){el.classList.toggle('active');}
+function selectRide(el,type,price){document.querySelectorAll('.ride-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');APP.selectedRide=type;APP.selectedPrice=price;document.getElementById('price-value').textContent=`PKR ${price}`;document.getElementById('selected-price-display').classList.remove('hidden');}
+function confirmRide(){
+  const name=document.getElementById('b-name').value.trim(),addr=document.getElementById('b-addr1').value.trim();
+  if(!name||!addr){showToast('Please fill your name and address!');return;}
+  if(!APP.selectedRide){showToast('Please select a ride type!');return;}
+  const chips=[...document.querySelectorAll('.chip.active')].map(c=>c.textContent.trim());
+  if(chips.length===0){showToast('Please select at least one e-waste item.');return;}
+  document.getElementById('booking-section').classList.add('hidden');
+  document.getElementById('ride-loading').classList.remove('hidden');
+  document.getElementById('ride-loading').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    document.getElementById('ride-loading').classList.add('hidden');
+    showRiderDetails(chips);
+    const u=APP.currentUser;u.rides=(u.rides||0)+1;u.items=(u.items||0)+chips.length;
+    const ec=chips.length*20+Math.floor(Math.random()*30);u.credits=(u.credits||0)+ec;
+    u.history=u.history||[];
+    const rider=SAMPLE_RIDERS[Math.floor(Math.random()*SAMPLE_RIDERS.length)];
+    u.history.unshift({date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),items:chips,credits:ec,rider:rider.name,vehicle:APP.selectedRide});
+    saveUser();updateUI();initDashboard();
+  },3000);
+}
+function showRiderDetails(chips){
+  const rider=SAMPLE_RIDERS.find(r=>r.vehicle.toLowerCase().startsWith(APP.selectedRide))||SAMPLE_RIDERS[0];
+  document.getElementById('rd-id').textContent=rider.id;document.getElementById('rd-name').textContent=rider.name;
+  document.getElementById('rd-vehicle').textContent=rider.vehicle;document.getElementById('rd-plate').textContent=rider.plate;
+  document.getElementById('rd-contact').textContent=rider.contact;document.getElementById('rd-status').textContent='En Route';
+  document.getElementById('rider-details').classList.remove('hidden');document.getElementById('rider-details').scrollIntoView({behavior:'smooth'});
+  initRiderMap();
+}
+function initRiderMap(){
+  if(APP.riderMap){APP.riderMap.remove();APP.riderMap=null;}
+  const map=L.map('rider-map').setView([LAHORE.lat,LAHORE.lng],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  const ri=L.divIcon({html:'<div style="background:#76c442;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.5)"></div>',className:'',iconAnchor:[9,9]});
+  const di=L.divIcon({html:'<div style="background:#1a7a6e;width:14px;height:14px;border-radius:50%;border:2px solid #fff"></div>',className:'',iconAnchor:[7,7]});
+  let rlat=LAHORE.lat+(Math.random()-.5)*.03,rlng=LAHORE.lng+(Math.random()-.5)*.03;
+  const dlat=LAHORE.lat+(Math.random()-.5)*.01,dlng=LAHORE.lng+(Math.random()-.5)*.01;
+  APP.riderMarker=L.marker([rlat,rlng],{icon:ri}).addTo(map).bindPopup('Your Rider');
+  L.marker([dlat,dlng],{icon:di}).addTo(map).bindPopup('Your Location');
+  APP.riderMap=map;
+  if(APP.riderMoveInterval)clearInterval(APP.riderMoveInterval);
+  APP.riderMoveInterval=setInterval(()=>{
+    rlat+=(dlat-rlat)*.04;rlng+=(dlng-rlng)*.04;APP.riderMarker.setLatLng([rlat,rlng]);
+    if(Math.sqrt((rlat-dlat)**2+(rlng-dlng)**2)<.0002){clearInterval(APP.riderMoveInterval);document.getElementById('rd-status').textContent='Arrived';showToast('🎉 Rider has arrived!');}
+  },800);
+}
+function rideOkay(){document.getElementById('rider-details').classList.add('hidden');if(APP.riderMoveInterval)clearInterval(APP.riderMoveInterval);showToast('✅ Pickup confirmed! Green Credits added to your wallet.');}
+function rideBack(){document.getElementById('rider-details').classList.add('hidden');document.getElementById('booking-section').classList.remove('hidden');if(APP.riderMoveInterval)clearInterval(APP.riderMoveInterval);}
+
+// ── DASHBOARD ──
+function initDashboard(){
+  const u=APP.currentUser;if(!u)return;
+  document.getElementById('db-rides').textContent=u.rides||0;document.getElementById('db-credits').textContent=u.credits||0;document.getElementById('db-items').textContent=u.items||0;
+  const histEl=document.getElementById('history-list');histEl.innerHTML='';
+  const hist=u.history||[];
+  if(!hist.length){histEl.innerHTML='<div style="color:var(--eco-muted);font-size:.85rem;text-align:center;padding:20px">No rides yet. Book your first pickup!</div>';}
+  else hist.forEach(h=>{histEl.innerHTML+=`<div class="history-item"><div class="history-icon"><i class="fa-solid fa-motorcycle"></i></div><div class="history-main"><div>${h.rider} · ${h.vehicle}</div><div class="history-items-list">${h.items.join(', ')} · ${h.date}</div></div><div class="history-credits">+${h.credits} GC</div></div>`;});
+}
+function drawCreditsChart(){
+  const canvas=document.getElementById('credits-chart');if(!canvas)return;
+  const ctx=canvas.getContext('2d'),u=APP.currentUser,hist=(u?.history||[]).slice(0,6).reverse();
+  const labels=hist.length?hist.map(h=>h.date.split(' ')[0]+' '+h.date.split(' ')[1]):['Jan','Feb','Mar','Apr','May'];
+  const data=hist.length?hist.map(h=>h.credits):[40,70,55,90,80];
+  const W=canvas.width=canvas.offsetWidth,H=canvas.height=180;ctx.clearRect(0,0,W,H);
+  const pad={top:20,right:16,bottom:30,left:36},cW=W-pad.left-pad.right,cH=H-pad.top-pad.bottom,maxV=Math.max(...data,10);
+  ctx.strokeStyle='rgba(118,196,66,.1)';ctx.lineWidth=1;
+  [0,.25,.5,.75,1].forEach(t=>{const y=pad.top+cH*(1-t);ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+cW,y);ctx.stroke();ctx.fillStyle='rgba(144,164,162,.6)';ctx.font='10px DM Sans';ctx.fillText(Math.round(maxV*t),2,y+4);});
+  const pts=data.map((v,i)=>({x:pad.left+(i/(data.length-1||1))*cW,y:pad.top+cH*(1-v/maxV)}));
+  const grad=ctx.createLinearGradient(0,pad.top,0,pad.top+cH);grad.addColorStop(0,'rgba(118,196,66,.3)');grad.addColorStop(1,'rgba(118,196,66,0)');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(pts[0].x,pad.top+cH);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,pad.top+cH);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#76c442';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();
+  pts.forEach((p,i)=>{ctx.fillStyle='#76c442';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(144,164,162,.7)';ctx.font='9px DM Sans';ctx.textAlign='center';ctx.fillText(labels[i]||'',p.x,H-8);});
+}
+function showCard(type){document.getElementById('virtual-card-view').classList.toggle('hidden',type!=='virtual');document.getElementById('order-card-view').classList.toggle('hidden',type!=='order');document.getElementById('btn-virtual').classList.toggle('active',type==='virtual');document.getElementById('btn-order').classList.toggle('active',type==='order');}
+function orderCard(){showToast('📦 Card request submitted! Delivery in 3–5 business days to your Lahore address.');}
+
+// ── PROFILE ──
+function uploadPhoto(event){const file=event.target.files[0];if(!file)return;const r=new FileReader();r.onload=e=>{const img=document.getElementById('profile-photo-img');img.src=e.target.result;img.style.display='block';document.getElementById('profile-initials').style.display='none';APP.currentUser.photo=e.target.result;saveUser();showToast('📸 Photo updated!');};r.readAsDataURL(file);}
+function saveProfile(){const u=APP.currentUser;u.name=document.getElementById('pf-name').value.trim();u.email=document.getElementById('pf-email').value.trim();u.phone=document.getElementById('pf-phone').value.trim();saveUser();updateUI();showToast('✅ Profile saved!');}
+
+// ── TRACKING ──
+function initTrackingMap(){
+  const map=L.map('tracking-map').setView([LAHORE.lat,LAHORE.lng],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  const fi=L.divIcon({html:'<div style="background:#1a7a6e;padding:4px 8px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)">EcoLoop HQ</div>',className:'',iconAnchor:[40,14]});
+  L.marker([31.5104,74.3587],{icon:fi}).addTo(map);
+  const pi=L.divIcon({html:'<div style="background:#4caf50;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(76,175,80,.3)"></div>',className:'',iconAnchor:[6,6]});
+  L.marker([31.5204,74.3487],{icon:pi}).addTo(map).bindPopup('Your Devices: Data Wipe in Progress');
+  APP.trackingMap=map;
+}
+
+// ── CONTACT ──
+function sendContact(){const n=document.getElementById('ct-name').value.trim(),e=document.getElementById('ct-email').value.trim(),m=document.getElementById('ct-msg').value.trim();if(!n||!e||!m){showToast('Please fill all required fields.');return;}document.getElementById('contact-success').classList.remove('hidden');['ct-name','ct-email','ct-subject','ct-msg'].forEach(id=>document.getElementById(id).value='');setTimeout(()=>document.getElementById('contact-success').classList.add('hidden'),5000);}
+function bookCall(){showToast('📞 Call booked! A professional will reach you within 2 hours.');}
+function downloadReport(){
+  const u=APP.currentUser;
+  const lines=['ECOLOOP – Data Destruction Certificate','========================================',`User: ${u.name}`,`Email: ${u.email}`,`Date: ${new Date().toLocaleDateString()}`,'','Standard: DoD 5220.22-M (3-pass overwrite)','Verification: Passed','Items processed:',...(u.history?.[0]?.items||['No items']).map(i=>`  - ${i}`),'','Certificate No: ECO-'+Math.random().toString(36).substring(2,9).toUpperCase(),'','This document certifies that all data has been','permanently and irreversibly destroyed by EcoLoop.','','Authorized by: EcoLoop Data Security Team','Lahore, Pakistan'].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines],{type:'text/plain'}));a.download='EcoLoop_Data_Certificate.txt';a.click();showToast('📄 Report downloaded!');
+}
+
+// ── REVIEWS ──
+function setRating(cid,val){document.querySelectorAll(`#${cid} i`).forEach((s,i)=>{s.classList.toggle('active',i<val);s.style.color=i<val?'#ffc107':'rgba(255,255,255,.15)';});document.getElementById(cid).dataset.val=val;}
+function toggleTag(el){el.classList.toggle('active');}
+function submitReview(){
+  const rider=document.getElementById('rv-rider').value,text=document.getElementById('rv-text').value.trim();
+  if(!rider){showToast('Please select a rider.');return;}if(!text){showToast('Please write your review.');return;}
+  const rStars=parseInt(document.getElementById('rider-stars').dataset.val||'5');
+  const tags=[...document.querySelectorAll('.qtag.active')].map(t=>t.textContent);
+  SAMPLE_REVIEWS.unshift({rider,riderStars:rStars,text,tags,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
+  seedReviews();document.getElementById('review-success').classList.remove('hidden');
+  document.getElementById('rv-text').value='';document.getElementById('rv-rider').value='';
+  setRating('rider-stars',0);setRating('service-stars',0);document.querySelectorAll('.qtag.active').forEach(t=>t.classList.remove('active'));
+  APP.currentUser.credits=(APP.currentUser.credits||0)+10;saveUser();updateUI();
+  setTimeout(()=>document.getElementById('review-success').classList.add('hidden'),5000);
+}
+function seedReviews(){
+  const c=document.getElementById('reviews-container');c.innerHTML='';
+  SAMPLE_REVIEWS.forEach(r=>{
+    const stars='★'.repeat(r.riderStars)+'☆'.repeat(5-r.riderStars);
+    const th=(r.tags||[]).map(t=>`<span class="qtag active" style="font-size:.72rem;padding:3px 9px">${t}</span>`).join('');
+    c.innerHTML+=`<div class="review-bubble"><div class="rv-header"><span class="rv-rider">${r.rider}</span><span class="rv-stars">${stars}</span></div>${th?`<div class="quick-tags" style="margin:6px 0">${th}</div>`:''}<div class="rv-text">${r.text}</div><div class="rv-meta">${r.date}</div></div>`;
+  });
+}
+
+// ── LOGOUT ──
+function logout(){
+  if(!confirm('Logout from EcoLoop?'))return;
+  APP.currentUser=null;localStorage.removeItem('el_current');
+  document.getElementById('app').classList.add('hidden');
+  const auth=document.getElementById('auth-screen');auth.classList.remove('hidden');auth.style.opacity='1';auth.style.transform='scale(1)';
+  document.getElementById('signup-card').classList.remove('hidden');document.getElementById('login-card').classList.add('hidden');
+  ['booking-section','ride-loading','rider-details'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  APP.bookingMap=null;APP.riderMap=null;APP.trackingMap=null;
+}
+
+// ── HELPERS ──
+function saveUser(){const idx=APP.users.findIndex(u=>u.username===APP.currentUser.username);if(idx!==-1)APP.users[idx]=APP.currentUser;else APP.users.push(APP.currentUser);localStorage.setItem('el_users',JSON.stringify(APP.users));localStorage.setItem('el_current',JSON.stringify(APP.currentUser));}
+function updateUI(){const u=APP.currentUser;if(!u)return;document.getElementById('topbar-credits').textContent=u.credits;document.getElementById('topbar-avatar').textContent=u.name.charAt(0).toUpperCase();document.getElementById('card-balance').textContent=u.credits+' Green Credits';document.getElementById('card-balance-overlay').textContent=u.credits+' Green Credits';document.getElementById('cc-name-overlay').textContent=u.name.toUpperCase();document.getElementById('pb-credits').textContent=u.credits+' GC';document.getElementById('pb-rides').textContent=u.rides+' Rides';document.getElementById('db-credits').textContent=u.credits;document.getElementById('db-rides').textContent=u.rides;document.getElementById('db-items').textContent=u.items;}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+window.addEventListener('resize',()=>{const d=document.getElementById('page-dashboard');if(d&&d.classList.contains('active'))drawCreditsChart();});
+
+if(APP.currentUser)launchApp();
+</script>
+</body>
+</html>
